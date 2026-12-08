@@ -879,6 +879,22 @@
           }
         }
       },
+      "Scalar.AspNetCore/3.4.3": {
+        "type": "package",
+        "compile": {
+          "lib/net10.0/Scalar.AspNetCore.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net10.0/Scalar.AspNetCore.dll": {
+            "related": ".xml"
+          }
+        },
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      },
       "System.ClientModel/1.8.0": {
         "type": "package",
         "dependencies": {
@@ -2852,6 +2868,23 @@
         "packageIcon.png"
       ]
     },
+    "Scalar.AspNetCore/3.4.3": {
+      "sha512": "W5RMEh/lRMaxhR3TYccxcH0yLNnKwQGF9q8ijB2DDVH/iv5vfjPSo777RUyhnHgCks6SE/li/iXX5ubezlqJ9Q==",
+      "type": "package",
+      "path": "scalar.aspnetcore/3.4.3",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "icon.png",
+        "lib/net10.0/Scalar.AspNetCore.dll",
+        "lib/net10.0/Scalar.AspNetCore.xml",
+        "lib/net11.0/Scalar.AspNetCore.dll",
+        "lib/net11.0/Scalar.AspNetCore.xml",
+        "scalar.aspnetcore.3.4.3.nupkg.sha512",
+        "scalar.aspnetcore.nuspec"
+      ]
+    },
     "System.ClientModel/1.8.0": {
       "sha512": "AqRzhn0v29GGGLj/Z6gKq4lGNtvPHT4nHdG5PDJh9IfVjv/nYUVmX11hwwws1vDFeIAzrvmn0dPu8IjLtu6fAw==",
       "type": "package",
@@ -3213,7 +3246,8 @@
       "Microsoft.AspNetCore.OpenApi >= 10.0.15",
       "Microsoft.EntityFrameworkCore.Design >= 10.0.14",
       "Microsoft.EntityFrameworkCore.SqlServer >= 10.0.14",
-      "Microsoft.EntityFrameworkCore.Tools >= 10.0.14"
+      "Microsoft.EntityFrameworkCore.Tools >= 10.0.14",
+      "Scalar.AspNetCore >= 3.4.3"
     ]
   },
   "packageFolders": {
@@ -3288,6 +3322,10 @@
             "suppressParent": "All",
             "target": "Package",
             "version": "[10.0.14, )"
+          },
+          "Scalar.AspNetCore": {
+            "target": "Package",
+            "version": "[3.4.3, )"
           }
         },
         "imports": [

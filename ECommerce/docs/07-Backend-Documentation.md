@@ -30,3 +30,236 @@ API project created successfully.
 ## Dependency Injection
 
 AppDbContext is registered using AddDbContext in Program.cs.
+
+
+---
+
+# Category Management
+
+## Overview
+
+Category Management allows the administrator to create, view, update, and deactivate product categories.
+
+### Category Entity
+
+Model: `Category.cs`
+
+| Property | Data Type | Description |
+|---|---|---|
+| CategoryId | int | Primary key |
+| CategoryName | string | Category name |
+| Description | string? | Optional description |
+| IsActive | bool | Category active status |
+| Products | ICollection<Product> | Related products |
+
+### DTOs
+
+Location: `DTOs/Categories/`
+
+- `CreateCategoryDto` – Category creation request.
+- `UpdateCategoryDto` – Category update request.
+- `CategoryResponseDto` – Category response data.
+
+### Backend Architecture
+
+Controller → Service → Repository → AppDbContext → SQL Server
+
+**Repository**
+- `ICategoryRepository`
+- `CategoryRepository`
+
+**Service**
+- `ICategoryService`
+- `CategoryService`
+
+**Controller**
+- `CategoriesController`
+
+### Business Logic
+
+- Category name is required.
+- Duplicate category names are checked.
+- Only active categories are returned by the repository.
+- Updating a category modifies its existing details.
+- Deleting a category performs a soft delete by setting `IsActive = false`.
+
+### API Endpoints
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/categories` | Get all categories |
+| GET | `/api/categories/{id}` | Get category by ID |
+| POST | `/api/categories` | Create category |
+| PUT | `/api/categories/{id}` | Update category |
+| DELETE | `/api/categories/{id}` | Deactivate category |
+
+---
+
+# Product Management
+
+## Overview
+
+Product Management allows the administrator to create, view, update, and deactivate products.
+
+### Product Entity
+
+Model: `Product.cs`
+
+| Property | Data Type | Description |
+|---|---|---|
+| ProductId | int | Primary key |
+| ProductName | string | Product name |
+| Description | string? | Product description |
+| Price | decimal | Product price |
+| CategoryId | int | Category foreign key |
+| BrandId | int? | Optional brand foreign key |
+| IsActive | bool | Product active status |
+| Category | Category | Related category |
+| Brand | Brand? | Optional related brand |
+
+### DTOs
+
+Location: `DTOs/Products/`
+
+- `CreateProductDto` – Product creation request.
+- `UpdateProductDto` – Product update request.
+- `ProductResponseDto` – Product response data.
+
+### Backend Architecture
+
+Controller → Service → Repository → AppDbContext → SQL Server
+
+**Repository**
+- `IProductRepository`
+- `ProductRepository`
+
+**Service**
+- `IProductService`
+- `ProductService`
+
+**Controller**
+- `ProductsController`
+
+### Business Logic
+
+- Product name is required.
+- Product price must be greater than zero.
+- Product must belong to an active category.
+- Product can optionally belong to a brand.
+- Updating a product modifies its existing details.
+- Deleting a product performs a soft delete by setting `IsActive = false`.
+
+### API Endpoints
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/products` | Get all products |
+| GET | `/api/products/{id}` | Get product by ID |
+| POST | `/api/products` | Create product |
+| PUT | `/api/products/{id}` | Update product |
+| DELETE | `/api/products/{id}` | Deactivate product |
+
+---
+
+# Brand Management
+
+## Overview
+
+Brand Management allows the administrator to create, view, update, and deactivate product brands.
+
+### Brand Entity
+
+Model: `Brand.cs`
+
+| Property | Data Type | Description |
+|---|---|---|
+| BrandId | int | Primary key |
+| BrandName | string | Brand name |
+| Description | string? | Optional description |
+| IsActive | bool | Brand active status |
+| Products | ICollection<Product> | Related products |
+
+### DTOs
+
+Location: `DTOs/Brands/`
+
+- `CreateBrandDto` – Brand creation request.
+- `UpdateBrandDto` – Brand update request.
+- `BrandResponseDto` – Brand response data.
+
+### Backend Architecture
+
+Controller → Service → Repository → AppDbContext → SQL Server
+
+**Repository**
+- `IBrandRepository`
+- `BrandRepository`
+
+**Service**
+- `IBrandService`
+- `BrandService`
+
+**Controller**
+- `BrandsController`
+
+### Business Logic
+
+- Brand name is required.
+- Duplicate active brand names are not allowed.
+- Only active brands are returned by the repository.
+- Updating a brand modifies its existing details.
+- Deleting a brand performs a soft delete by setting `IsActive = false`.
+
+### API Endpoints
+
+| HTTP Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/brands` | Get all brands |
+| GET | `/api/brands/{id}` | Get brand by ID |
+| POST | `/api/brands` | Create brand |
+| PUT | `/api/brands/{id}` | Update brand |
+| DELETE | `/api/brands/{id}` | Deactivate brand |
+
+---
+
+## Implementation Status
+
+| Module | Entity | Repository | Service | Controller |
+|---|---|---|---|---|
+| Category | Completed | Completed | Completed | Completed |
+| Product | Completed | Completed | Completed | Completed |
+| Brand | Completed | Completed | Completed | Completed |
+
+## Verification Completed
+
+- `dotnet build .\Backend\ECommerce.Api\ECommerce.Api.csproj` succeeded.
+- SQL Server Express database `ECommerceDB` was reachable and contained `Categories`, `Brands`, `Products`, and `__EFMigrationsHistory`.
+- Live HTTP testing used `http://localhost:5130` from the `http` launch profile.
+- CORS policy `AngularDevelopment` allows `http://localhost:4200` and `https://localhost:4200`.
+- NuGet restore reports vulnerability warnings for `System.Security.Cryptography.Pkcs` 9.0.11 (NU1902/NU1903); no build errors occurred.
+
+## Automated Backend Tests
+
+The `ECommerce.Tests` xUnit project contains service-level coverage for the available management modules.
+
+Test locations:
+
+- `Backend/ECommerce.Tests/Services/CategoryServiceTests.cs`
+- `Backend/ECommerce.Tests/Services/BrandServiceTests.cs`
+- `Backend/ECommerce.Tests/Services/ProductServiceTests.cs`
+
+Coverage includes:
+
+- Get-all and get-by-ID behavior.
+- Create and update mapping and trimming.
+- Blank-name and duplicate-name validation.
+- Invalid category and brand relationship validation.
+- Update and soft-delete repository calls.
+
+Verified command:
+
+```text
+dotnet test .\Backend\ECommerce.Tests\ECommerce.Tests.csproj
+```
+
+Verified result: 13 tests passed, 0 failed.

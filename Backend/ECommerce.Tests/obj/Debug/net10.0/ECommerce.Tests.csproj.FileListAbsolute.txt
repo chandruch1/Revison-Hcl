@@ -157,3 +157,5 @@ C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\obj\Debug\
 C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\obj\Debug\net10.0\ECommerce.Tests.genruntimeconfig.cache
 C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\obj\Debug\net10.0\ref\ECommerce.Tests.dll
 C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\bin\Debug\net10.0\Microsoft.EntityFrameworkCore.InMemory.dll
+C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\obj\Debug\net10.0\ECommerce.Tests.sourcelink.json
+C:\Users\CHANDRU\OneDrive\Desktop\Revison Hcl\Backend\ECommerce.Tests\bin\Debug\net10.0\Scalar.AspNetCore.dll

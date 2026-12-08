@@ -6,7 +6,19 @@ public class Product
 
     public string ProductName { get; set; } = string.Empty;
 
+    public string? Description { get; set; }
+
     public decimal Price { get; set; }
 
-    public string? Description { get; set; }
+    public int CategoryId { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    // Category relationship
+    public Category Category { get; set; } = null!;
+
+    // Brand relationship
+    public int? BrandId { get; set; }
+
+    public Brand? Brand { get; set; }
 }
