@@ -126,11 +126,14 @@ The live HTTP profile used `http://localhost:5130`. The configured HTTPS profile
   "productName": "Samsung Galaxy",
   "description": "Smartphone",
   "price": 25000,
-  "categoryId": 1
+  "categoryId": 1,
+  "brandId": null
 }
 ```
 
 **Success Response:** `201 Created`
+
+`brandId` is optional and may be `null`. The Product response DTO includes `productId`, `productName`, `description`, `price`, `categoryId`, `categoryName`, `brandId`, and `isActive`.
 
 ### 3.4 Update Product
 
@@ -144,6 +147,7 @@ The live HTTP profile used `http://localhost:5130`. The configured HTTPS profile
   "description": "Updated smartphone",
   "price": 27000,
   "categoryId": 1,
+  "brandId": null,
   "isActive": true
 }
 ```
@@ -259,11 +263,15 @@ API endpoints are documented and tested using Scalar.
 https://localhost:<port>/scalar
 ```
 
-Testing status:
-- [x] Category API create/get/update/delete and invalid-input checks
-- [x] Product API create/get/update/delete and invalid relationship checks
-- [x] Brand API create/get/update/delete checks
-- [x] Angular CORS preflight for `http://localhost:4200`
+Verified on 2026-12-09 against the running API at `http://localhost:5130`, backed by the configured SQL Server Express database:
+
+- GET all, GET by ID, POST, PUT, and DELETE were exercised for Categories, Brands, and Products.
+- Verification records were read back after create/update and then soft-deleted.
+- Category duplicate name returned `400`; Brand duplicate name returned `409`.
+- Two Products with the same name were both accepted with `201`; the existing Product service does not enforce name uniqueness.
+- Missing Category, Brand, and Product IDs returned `404`.
+- Invalid Product category and brand IDs returned `400`.
+- CORS preflight from `http://localhost:4200` returned `204` and allowed that origin.
 
 ## Verified Status and Payload Behavior
 
@@ -275,22 +283,29 @@ Testing status:
 | Category DELETE soft delete | `204 No Content` |
 | Category missing ID | `404 Not Found` |
 | Category duplicate name / blank name | `400 Bad Request` |
+| Brand GET all/by ID | `200 OK` |
+| Brand POST create | `201 Created` |
+| Brand duplicate name | `409 Conflict` |
+| Brand PUT update | `200 OK` |
+| Brand DELETE soft delete | `200 OK` |
+| Product GET all/by ID | `200 OK` |
 | Product POST create | `201 Created` |
 | Product PUT update | `204 No Content` |
 | Product DELETE soft delete | `204 No Content` |
+| Duplicate Product name | `201 Created` (accepted by current API) |
 | Product invalid category/brand | `400 Bad Request` |
-| Brand create/update/delete | Live endpoints verified |
+| Missing Category/Brand/Product ID | `404 Not Found` |
+| CORS preflight from Angular | `204 No Content` |
 
-The Product create/update payload now supports optional `brandId`. Category, brand, and product repositories only return active records for GET operations.
+Category, brand, and product repositories only return active records for GET operations. Product create/update accepts nullable `brandId`, as defined by the backend DTOs.
 
 ## Automated Test Coverage
 
 Backend Category, Brand, and Product service behavior is covered by xUnit tests under `Backend/ECommerce.Tests/Services/`.
 
-Frontend Category API behavior is covered by `CategoryService` HTTP tests, and Category create/update/delete UI behavior is covered by component tests under `Frontend/Frontend/src/app/features/categories/`.
+Frontend Category, Brand, and Product API behavior is covered by HTTP service tests; their UI validation and CRUD flows are covered by component tests.
 
 Verified totals:
 
 - Backend xUnit: 13 passed.
-- Frontend Vitest: 20 passed across 7 test files.
-- Focused Category frontend: 12 passed across 2 test files.
+- Frontend Vitest: 37 passed across 11 test files.

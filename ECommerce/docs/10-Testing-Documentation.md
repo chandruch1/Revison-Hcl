@@ -10,24 +10,17 @@
 
 ## Verified Results
 
-- Backend build: `dotnet build .\Backend\ECommerce.Api\ECommerce.Api.csproj` succeeded with 0 errors. NuGet emitted NU1902/NU1903 vulnerability warnings.
-- Backend tests: `dotnet test .\Backend\ECommerce.Tests\ECommerce.Tests.csproj` passed 2/2 tests.
-- Angular build: `npm run build` in `Frontend\Frontend` succeeded.
-- SQL Server Express: `ECommerceDB` was reachable and contained the Category, Brand, and Product tables.
-- Live API server: started with the HTTP launch profile at `http://localhost:5130`.
-- Category live checks:
-  - GET all: `200`
-  - GET by ID: `200`
-  - POST create: `201`
-  - PUT update: `204`
-  - DELETE soft delete: `204`
-  - Invalid/duplicate input: `400`
-  - Missing ID: `404`
-- Brand live create/get/update/soft-delete checks completed.
-- Product live create/get/update/soft-delete checks completed.
-- Invalid Product category and brand relationships returned `400 Bad Request`.
+- Backend solution build: `dotnet build` from `Backend` succeeded with 0 errors and 8 NU1902/NU1903 package-vulnerability warnings.
+- Backend xUnit suite: 13 passed, 0 failed, 0 skipped.
+- Angular production build: succeeded.
+- Angular Vitest suite: 11 test files and 37 tests passed.
+- SQL Server Express was reachable through the configured API. Live create/get/update/delete checks verified persisted Category, Brand, and Product records; each verification record was soft-deleted after the checks.
+- API status checks: Category GET/POST/PUT/DELETE returned `200`/`201`/`204`/`204`; Brand returned `200`/`201`/`200`/`200`; Product returned `200`/`201`/`204`/`204`.
+- Category duplicate names returned `400`; Brand duplicate names returned `409`; missing IDs returned `404`; invalid Product category/brand references returned `400`.
+- Duplicate Product names were accepted by the existing Product API (both create requests returned `201`); no uniqueness rule is implemented for Products.
 - CORS preflight for `Origin: http://localhost:4200` returned `204` with `Access-Control-Allow-Origin: http://localhost:4200`.
-- Angular dev server compiled but terminated with a native memory-allocation failure before browser route verification could be completed.
+- Browser UI checks at `http://localhost:4200`: Home rendered a temporary Product from the live API, then it was soft-deleted. Category create/update/soft-delete, required-name validation, and duplicate-name handling passed. Brand create/update/soft-delete and duplicate-name handling passed. Product create/update/soft-delete passed; its category selector displayed API-loaded categories.
+- Frontend API-error states were verified in component tests; missing IDs were verified against the live API and service tests.
 
 ## Automated Test Suites
 
@@ -56,19 +49,24 @@ The suite verifies get-all/get-by-ID behavior, create/update/delete operations, 
 Test files:
 
 - `Frontend/Frontend/src/app/core/services/category.service.spec.ts`
+- `Frontend/Frontend/src/app/core/services/brand.service.spec.ts`
+- `Frontend/Frontend/src/app/core/services/product.service.spec.ts`
 - `Frontend/Frontend/src/app/features/categories/categories.spec.ts`
+- `Frontend/Frontend/src/app/features/brands/brands.spec.ts`
+- `Frontend/Frontend/src/app/features/products/products.spec.ts`
 
-Commands:
+Commands (from `Frontend/Frontend`; worker/heap settings avoid resource exhaustion in this environment):
 
 ```text
+$env:NODE_OPTIONS='--max-old-space-size=4096'
+$env:NG_BUILD_MAX_WORKERS='1'
 npm run build
+$env:VITEST_MAX_WORKERS='1'
 npm test -- --watch=false
-npm test -- --watch=false --include='src/app/features/categories/categories.spec.ts' --include='src/app/core/services/category.service.spec.ts'
 ```
 
 Results:
 
 - Angular build passed.
-- Full suite: 7 test files passed and 20 tests passed.
-- Focused Category suite: 2 test files passed and 12 tests passed.
-- No frontend tests are reported as failed.
+- Full suite: 11 test files passed and 37 tests passed.
+- No frontend test failures.

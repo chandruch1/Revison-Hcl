@@ -232,11 +232,10 @@ Controller → Service → Repository → AppDbContext → SQL Server
 
 ## Verification Completed
 
-- `dotnet build .\Backend\ECommerce.Api\ECommerce.Api.csproj` succeeded.
-- SQL Server Express database `ECommerceDB` was reachable and contained `Categories`, `Brands`, `Products`, and `__EFMigrationsHistory`.
-- Live HTTP testing used `http://localhost:5130` from the `http` launch profile.
-- CORS policy `AngularDevelopment` allows `http://localhost:4200` and `https://localhost:4200`.
-- NuGet restore reports vulnerability warnings for `System.Security.Cryptography.Pkcs` 9.0.11 (NU1902/NU1903); no build errors occurred.
+- `dotnet build` from `Backend` succeeded with 0 errors.
+- SQL Server Express database `ECommerceDB` was reached through the running API at `http://localhost:5130`; GET requests returned data and live test records were created, read back, updated, and soft-deleted.
+- The HTTP launch profile was used for API verification. CORS preflight for `http://localhost:4200` returned `204` and the matching `Access-Control-Allow-Origin` header.
+- NuGet reported NU1902 and NU1903 warnings for `System.Security.Cryptography.Pkcs` 9.0.11; these did not prevent the build.
 
 ## Automated Backend Tests
 
@@ -262,4 +261,4 @@ Verified command:
 dotnet test .\Backend\ECommerce.Tests\ECommerce.Tests.csproj
 ```
 
-Verified result: 13 tests passed, 0 failed.
+Verified result: 13 tests passed, 0 failed, 0 skipped.
