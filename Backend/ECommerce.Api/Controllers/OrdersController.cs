@@ -1,11 +1,14 @@
 using ECommerce.Api.DTOs.Orders;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
 [Route("api/orders")]
+[Authorize]
 public sealed class OrdersController(IOrderService orderService) : ControllerBase
 {
     [HttpPost("checkout")]
@@ -57,8 +60,7 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
 
     private int GetUserId()
     {
-        if (Request.Headers.TryGetValue("X-User-Id", out var value) && int.TryParse(value, out var userId) && userId > 0)
-            return userId;
-        return 1;
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(claim, out var userId) ? userId : 1;
     }
 }

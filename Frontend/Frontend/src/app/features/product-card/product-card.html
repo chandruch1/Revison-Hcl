@@ -1,0 +1,10 @@
+<div class="card p-3">
+  <h3>{{ productName() }}</h3>
+
+  <p>Price: ₹{{ price() }}</p>
+
+  <button class="btn btn-primary"
+          (click)="onAddToCart()">
+    Add to Cart
+  </button>
+</div>

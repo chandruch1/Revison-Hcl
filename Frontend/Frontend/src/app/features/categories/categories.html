@@ -1,0 +1,80 @@
+<section class="category-page">
+  <h1>Categories</h1>
+
+  @if (loading) {
+    <p class="status">Loading categories...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+
+  <form [formGroup]="categoryForm" (ngSubmit)="submit()" novalidate>
+    <label>
+      Category name
+      <input formControlName="categoryName" maxlength="100" required />
+    </label>
+    @if (categoryForm.controls.categoryName.touched && categoryForm.controls.categoryName.hasError('required')) {
+      <small class="field-error">Category name is required.</small>
+    }
+    @if (categoryForm.controls.categoryName.touched && categoryForm.controls.categoryName.hasError('pattern')) {
+      <small class="field-error">Category name cannot contain only whitespace.</small>
+    }
+    @if (categoryForm.controls.categoryName.touched && categoryForm.controls.categoryName.hasError('maxlength')) {
+      <small class="field-error">Category name cannot exceed 100 characters.</small>
+    }
+
+    <label>
+      Description
+      <textarea formControlName="description" maxlength="500"></textarea>
+    </label>
+
+    @if (editingId !== null) {
+      <label class="checkbox">
+        <input type="checkbox" formControlName="isActive" />
+        Active
+      </label>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="loading">
+        {{ editingId === null ? 'Create category' : 'Update category' }}
+      </button>
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+
+  @if (!loading && categories.length === 0) {
+    <p>No categories found.</p>
+  }
+
+  @if (categories.length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (category of categories; track category.categoryId) {
+          <tr>
+            <td>{{ category.categoryId }}</td>
+            <td>{{ category.categoryName }}</td>
+            <td>{{ category.description || '-' }}</td>
+            <td>{{ category.isActive ? 'Yes' : 'No' }}</td>
+            <td>
+              <button type="button" (click)="edit(category)">Edit</button>
+              <button type="button" class="danger" (click)="delete(category)">Deactivate</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

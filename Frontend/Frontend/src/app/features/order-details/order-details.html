@@ -1,0 +1,15 @@
+<section class="order-details">
+  @if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+  @if (order) {
+    <h1>Order #{{ order.orderId }}</h1>
+    <p>Status: {{ order.orderStatus }}</p>
+    <p>Delivery: {{ order.deliveryAddress }}</p>
+    @for (item of order.items; track item.orderItemId) {
+      <div>{{ item.productName }} × {{ item.quantity }} — {{ item.unitPrice | currency }} — {{ item.lineTotal | currency }}</div>
+    }
+    <h2>Total: {{ order.totalAmount | currency }}</h2>
+    @if (order.payment) {
+      <p>{{ order.payment.paymentMethod }} — {{ order.payment.paymentStatus }}</p>
+    }
+  }
+</section>

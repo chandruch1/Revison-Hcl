@@ -1,11 +1,14 @@
 using ECommerce.Api.DTOs.Cart;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
 [Route("api/cart")]
+[Authorize]
 public sealed class CartController(ICartService cartService) : ControllerBase
 {
     [HttpGet]
@@ -30,8 +33,7 @@ public sealed class CartController(ICartService cartService) : ControllerBase
 
     private int GetUserId()
     {
-        if (Request.Headers.TryGetValue("X-User-Id", out var value) && int.TryParse(value, out var userId) && userId > 0)
-            return userId;
-        return 1;
+        var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        return int.TryParse(claim, out var userId) ? userId : 1;
     }
 }

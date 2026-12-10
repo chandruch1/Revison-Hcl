@@ -1,0 +1,25 @@
+<h1>Welcome to E-Commerce</h1>
+
+@if (loading) {
+  <p role="status">Loading products...</p>
+}
+
+@if (errorMessage) {
+  <p role="alert">{{ errorMessage }}</p>
+}
+
+@if (!loading && !errorMessage && products.length === 0) {
+  <p>No products available.</p>
+}
+
+@for (product of products; track product.productId) {
+  <app-product-card
+    [productName]="product.productName"
+    [price]="product.price"
+    (addToCart)="handleAddToCart($event)">
+  </app-product-card>
+}
+
+<button data-testid="explore-button" (click)="showMessage()">
+  Explore Products
+</button>

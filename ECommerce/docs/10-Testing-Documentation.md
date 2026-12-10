@@ -81,3 +81,13 @@ Results:
 - Angular Vitest suite passed: 11 test files and 37 tests.
 
 Remaining automated coverage should add transaction rollback, order ownership, eligible cancellation, and ineligible cancellation integration cases.
+
+## Final Authentication and Cart Verification
+
+- Backend suite: 20 passed, 0 failed.
+- Frontend suite with constrained workers: 13 test files passed and 40 tests passed.
+- Angular production build passed.
+- Live customer login returned JWT and Customer role.
+- Live admin login returned JWT and Admin role.
+- Customer cart and order routes require authentication and use the JWT user ID.
+- Category, brand, and product write routes require the Admin role.

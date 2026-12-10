@@ -42,6 +42,14 @@ The checkout workflow uses `CartService` and `OrderService` with EF Core:
 - Cancellation restores inventory and changes payment status to `Refunded` for eligible orders.
 - Controllers isolate customer data with `X-User-Id`; the migration seeds test customer ID 1.
 
+## Authentication
+
+- `POST /api/auth/register` creates a Customer account with PBKDF2 password hashing.
+- `POST /api/auth/login` validates credentials and returns a signed JWT.
+- JWT validation uses issuer, audience, lifetime, and signing-key checks.
+- Cart and order routes require authentication.
+- Product, category, and brand write operations require the Admin role.
+
 
 ---
 

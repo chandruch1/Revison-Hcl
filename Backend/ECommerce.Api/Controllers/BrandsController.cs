@@ -2,6 +2,7 @@
 using ECommerce.Api.DTOs.Brands;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace ECommerce.Api.Controllers;
 
@@ -38,6 +39,7 @@ public class BrandsController : ControllerBase
 
     // POST: api/brands
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateBrandDto dto)
     {
         try
@@ -62,6 +64,7 @@ public class BrandsController : ControllerBase
 
     // PUT: api/brands/1
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, UpdateBrandDto dto)
     {
         try
@@ -85,6 +88,7 @@ public class BrandsController : ControllerBase
 
     // DELETE: api/brands/1
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _brandService.DeleteAsync(id);

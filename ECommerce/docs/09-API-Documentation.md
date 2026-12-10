@@ -45,6 +45,20 @@ Checkout request:
 
 The payment flow is simulated; no real gateway is used.
 
+## Authentication API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a customer |
+| POST | `/api/auth/login` | Authenticate and receive a JWT |
+
+Send authenticated requests with `Authorization: Bearer <token>`.
+
+Seed credentials:
+
+- Customer: `customer@ecommerce.local` / `Password123!`
+- Admin: `admin@ecommerce.local` / `Admin123!`
+
 ---
 
 ## 2. Category Management API

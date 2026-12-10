@@ -1,0 +1,118 @@
+<section class="management-page">
+  <h1>Products</h1>
+
+  @if (loading) {
+    <p class="status">Loading products and selections...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+
+  <form [formGroup]="productForm" (ngSubmit)="submit()" novalidate>
+    <label>
+      Product name
+      <input formControlName="productName" required />
+    </label>
+    @if (productForm.controls.productName.touched && productForm.controls.productName.hasError('required')) {
+      <small class="field-error">Product name is required.</small>
+    }
+    @if (productForm.controls.productName.touched && productForm.controls.productName.hasError('pattern')) {
+      <small class="field-error">Product name cannot contain only whitespace.</small>
+    }
+
+    <label>
+      Description
+      <textarea formControlName="description"></textarea>
+    </label>
+
+    <label>
+      Price
+      <input type="number" formControlName="price" min="0.01" step="0.01" required />
+    </label>
+    @if (productForm.controls.price.touched && productForm.controls.price.hasError('required')) {
+      <small class="field-error">Price is required.</small>
+    }
+    @if (productForm.controls.price.touched && productForm.controls.price.hasError('min')) {
+      <small class="field-error">Price must be greater than zero.</small>
+    }
+
+    <label>
+      Category
+      <select formControlName="categoryId" required>
+        <option [ngValue]="null">Select a category</option>
+        @for (category of categories; track category.categoryId) {
+          <option [ngValue]="category.categoryId">{{ category.categoryName }}</option>
+        }
+      </select>
+    </label>
+    @if (productForm.controls.categoryId.touched && productForm.controls.categoryId.hasError('required')) {
+      <small class="field-error">Category is required.</small>
+    }
+
+    <label>
+      Brand (optional)
+      <select formControlName="brandId">
+        <option [ngValue]="null">No brand</option>
+        @for (brand of brands; track brand.brandId) {
+          <option [ngValue]="brand.brandId">{{ brand.brandName }}</option>
+        }
+      </select>
+    </label>
+
+    @if (editingId !== null) {
+      <label class="checkbox">
+        <input type="checkbox" formControlName="isActive" />
+        Active
+      </label>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="loading">
+        {{ editingId === null ? 'Create product' : 'Update product' }}
+      </button>
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+
+  @if (!loading && products.length === 0) {
+    <p>No products found.</p>
+  }
+
+  @if (products.length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Price</th>
+          <th>Category</th>
+          <th>Brand ID</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (product of products; track product.productId) {
+          <tr>
+            <td>{{ product.productId }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.description || '-' }}</td>
+            <td>{{ product.price | currency }}</td>
+            <td>{{ product.categoryName }}</td>
+            <td>{{ product.brandId ?? '-' }}</td>
+            <td>{{ product.isActive ? 'Yes' : 'No' }}</td>
+            <td>
+              <button type="button" (click)="edit(product)">Edit</button>
+              <button type="button" (click)="addToCart(product.productId)">Add to cart</button>
+              <button type="button" class="danger" (click)="delete(product)">Deactivate</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

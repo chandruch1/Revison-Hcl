@@ -1,0 +1,43 @@
+<section class="checkout">
+  <h1>Checkout</h1>
+  @if (confirmation) {
+    <div class="confirmation">
+      <h2>Order Confirmed</h2>
+      <p>Order #{{ confirmation.orderId }} — {{ confirmation.orderStatus }}</p>
+      <p>Total: {{ confirmation.totalAmount | currency }}</p>
+      <p>Payment: {{ confirmation.payment?.paymentStatus }}</p>
+    </div>
+  } @else {
+    @if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+    @if (cart) {
+      <h2>Order Summary</h2>
+      @for (item of cart.items; track item.productId) {
+        <div>
+          {{ item.productName }} —
+          <input type="number" min="1" [value]="item.quantity" #quantity
+            (change)="updateQuantity(item.productId, quantity.valueAsNumber)" />
+          × {{ item.unitPrice | currency }} — {{ item.lineTotal | currency }}
+          <button type="button" (click)="removeItem(item.productId)">Remove</button>
+        </div>
+      }
+      <strong>Total: {{ cart.totalAmount | currency }}</strong>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+        <label>Delivery Address
+          <textarea formControlName="deliveryAddress" rows="4"></textarea>
+        </label>
+        @if (checkoutForm.controls.deliveryAddress.touched && checkoutForm.controls.deliveryAddress.invalid) {
+          <small>Enter a delivery address of at least 10 characters.</small>
+        }
+        <label>Payment Method
+          <select formControlName="paymentMethod">
+            <option value="Card">Card (simulated)</option>
+            <option value="UPI">UPI (simulated)</option>
+            <option value="Cash">Cash on Delivery</option>
+          </select>
+        </label>
+        <button type="submit" [disabled]="cart.items.length === 0">Place Order</button>
+      </form>
+    }
+  }
+</section>

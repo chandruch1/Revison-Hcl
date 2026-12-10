@@ -1,0 +1,13 @@
+<section class="orders">
+  <h1>My Orders</h1>
+  @if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+  @for (order of orders; track order.orderId) {
+    <article>
+      <h2>Order #{{ order.orderId }}</h2>
+      <p>{{ order.orderDate | date:'medium' }} — {{ order.orderStatus }}</p>
+      <p>Total: {{ order.totalAmount | currency }}</p>
+      <a [routerLink]="['/orders', order.orderId]">View details</a>
+      @if (canCancel(order)) { <button type="button" (click)="cancel(order)">Cancel Order</button> }
+    </article>
+  }
+</section>

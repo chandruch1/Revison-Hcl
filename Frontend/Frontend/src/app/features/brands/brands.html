@@ -1,0 +1,77 @@
+<section class="management-page">
+  <h1>Brands</h1>
+
+  @if (loading) {
+    <p class="status">Loading brands...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="error" role="alert">{{ errorMessage }}</p>
+  }
+
+  <form [formGroup]="brandForm" (ngSubmit)="submit()" novalidate>
+    <label>
+      Brand name
+      <input formControlName="brandName" required />
+    </label>
+    @if (brandForm.controls.brandName.touched && brandForm.controls.brandName.hasError('required')) {
+      <small class="field-error">Brand name is required.</small>
+    }
+    @if (brandForm.controls.brandName.touched && brandForm.controls.brandName.hasError('pattern')) {
+      <small class="field-error">Brand name cannot contain only whitespace.</small>
+    }
+
+    <label>
+      Description
+      <textarea formControlName="description"></textarea>
+    </label>
+
+    @if (editingId !== null) {
+      <label class="checkbox">
+        <input type="checkbox" formControlName="isActive" />
+        Active
+      </label>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="loading">
+        {{ editingId === null ? 'Create brand' : 'Update brand' }}
+      </button>
+      @if (editingId !== null) {
+        <button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+      }
+    </div>
+  </form>
+
+  @if (!loading && brands.length === 0) {
+    <p>No brands found.</p>
+  }
+
+  @if (brands.length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Description</th>
+          <th>Active</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (brand of brands; track brand.brandId) {
+          <tr>
+            <td>{{ brand.brandId }}</td>
+            <td>{{ brand.brandName }}</td>
+            <td>{{ brand.description || '-' }}</td>
+            <td>{{ brand.isActive ? 'Yes' : 'No' }}</td>
+            <td>
+              <button type="button" (click)="edit(brand)">Edit</button>
+              <button type="button" class="danger" (click)="delete(brand)">Deactivate</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
