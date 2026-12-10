@@ -1,6 +1,33 @@
 @ECommerce.Api_HostAddress = http://localhost:5130
 
-GET {{ECommerce.Api_HostAddress}}/weatherforecast/
+GET {{ECommerce.Api_HostAddress}}/api/cart
+X-User-Id: 1
 Accept: application/json
 
 ###
+
+POST {{ECommerce.Api_HostAddress}}/api/cart/items
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 1
+}
+
+###
+
+POST {{ECommerce.Api_HostAddress}}/api/orders/checkout
+X-User-Id: 1
+Content-Type: application/json
+
+{
+  "deliveryAddress": "123 Test Delivery Street",
+  "paymentMethod": "Card"
+}
+
+###
+
+GET {{ECommerce.Api_HostAddress}}/api/orders
+X-User-Id: 1
+Accept: application/json

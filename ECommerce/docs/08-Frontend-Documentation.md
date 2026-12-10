@@ -111,3 +111,11 @@ Verified results:
 - Full Angular suite: 11 test files passed, 37 tests passed, 0 failed.
 
 The development server was opened in a browser at `http://localhost:4200`. The Home route rendered a temporary Product created through the live API, then that record was soft-deleted. Category create/update/soft-delete, required-name validation, and duplicate-name handling were exercised through the UI. Brand create/update/soft-delete and duplicate-name handling were exercised. Product create/update/soft-delete was exercised, and the category options displayed API-loaded categories.
+## Day 5 Checkout UI
+
+- Checkout component loads the real cart and uses a reactive form for delivery address and payment method.
+- Order summary displays product names, quantities, unit prices, line totals, and server-calculated cart total.
+- Order confirmation displays order ID, status, total, and simulated payment status.
+- Order history lists customer orders and provides eligible cancellation.
+- Order details route displays the historical order items and delivery address.
+- `OrderService` uses Angular `HttpClient`; application code contains no fake order or cart records.

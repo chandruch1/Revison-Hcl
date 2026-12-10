@@ -31,6 +31,17 @@ API project created successfully.
 
 AppDbContext is registered using AddDbContext in Program.cs.
 
+## Checkout and Order Management
+
+The checkout workflow uses `CartService` and `OrderService` with EF Core:
+
+- Cart CRUD operations validate positive quantities and inventory availability.
+- Checkout loads live cart items, snapshots the current product price, calculates the server-side total, creates order and payment records, clears the cart, and decrements inventory.
+- Relational database checkout and cancellation operations execute inside SQL transactions.
+- Orders and order items preserve the historical unit price.
+- Cancellation restores inventory and changes payment status to `Refunded` for eligible orders.
+- Controllers isolate customer data with `X-User-Id`; the migration seeds test customer ID 1.
+
 
 ---
 

@@ -19,6 +19,32 @@ http://localhost:5130
 
 The live HTTP profile used `http://localhost:5130`. The configured HTTPS profile uses `https://localhost:7017`.
 
+## Checkout and Order API
+
+All customer routes accept `X-User-Id` for test ownership; the default is user 1.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/cart` | Get the customer's cart |
+| POST | `/api/cart/items` | Add or update a cart item |
+| DELETE | `/api/cart/items/{productId}` | Remove a cart item |
+| POST | `/api/orders/checkout` | Create an order and simulated payment |
+| GET | `/api/orders` | Get customer order history |
+| GET | `/api/orders/{id}` | Get an owned order |
+| PATCH | `/api/orders/{id}/status` | Update order status |
+| POST | `/api/orders/{id}/cancel` | Cancel an eligible order |
+
+Checkout request:
+
+```json
+{
+  "deliveryAddress": "123 Test Delivery Street",
+  "paymentMethod": "Card"
+}
+```
+
+The payment flow is simulated; no real gateway is used.
+
 ---
 
 ## 2. Category Management API

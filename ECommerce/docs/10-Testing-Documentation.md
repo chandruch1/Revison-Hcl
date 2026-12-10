@@ -70,3 +70,14 @@ Results:
 - Angular build passed.
 - Full suite: 11 test files passed and 37 tests passed.
 - No frontend test failures.
+
+## Day 5 Checkout and Order Verification
+
+- Backend xUnit suite after checkout implementation: 16 passed, 0 failed, 0 skipped.
+- New checkout tests cover empty cart, server-side total calculation, stock snapshot, and insufficient stock.
+- SQL Server migration `20261210024404_AddCheckoutCartAndOrders` applied successfully.
+- SQL Server verification found `Users`, `Carts`, `CartItems`, `Inventories`, `Orders`, `OrderItems`, and `Payments`.
+- Angular build passed after checkout, order history, and order details components were added.
+- Angular Vitest suite passed: 11 test files and 37 tests.
+
+Remaining automated coverage should add transaction rollback, order ownership, eligible cancellation, and ineligible cancellation integration cases.

@@ -38,6 +38,8 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 // Brand Dependency Injection
 builder.Services.AddScoped<IBrandRepository, BrandRepository>();
 builder.Services.AddScoped<IBrandService, BrandService>();
+builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<IOrderService, OrderService>();
 
 var app = builder.Build();
 
