@@ -1,0 +1,15 @@
+.inventory { padding: 1.5rem; }
+.summary { display: flex; gap: 2rem; margin: 1rem 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 1rem; }
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { border: 1px solid #ddd; padding: .65rem; text-align: left; }
+.low { background: #fff8dc; }
+.out { background: #ffe4e4; }
+aside { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; }
+form { display: flex; flex-direction: column; gap: .75rem; }
+label { display: flex; flex-direction: column; gap: .25rem; }
+input { padding: .5rem; }
+.error { color: #b00020; }
+.success { color: #087830; }
+.state, .empty { color: #666; }
+@media (max-width: 800px) { .layout { grid-template-columns: 1fr; } }

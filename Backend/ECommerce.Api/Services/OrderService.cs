@@ -34,7 +34,7 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
                 if (cartItem.Quantity <= 0) throw new ArgumentException("Invalid cart quantity.");
                 var inventory = await dbContext.Inventories.FirstOrDefaultAsync(i => i.ProductId == cartItem.ProductId, cancellationToken);
                 var product = await dbContext.Products.FirstAsync(p => p.ProductId == cartItem.ProductId, cancellationToken);
-                if (inventory is null || inventory.StockQuantity < cartItem.Quantity)
+                if (inventory is null || inventory.AvailableStock < cartItem.Quantity)
                     throw new InvalidOperationException($"Insufficient stock for product '{product.ProductName}'.");
 
                 var lineTotal = product.Price * cartItem.Quantity;
@@ -45,7 +45,8 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
                     Quantity = cartItem.Quantity,
                     UnitPrice = product.Price
                 });
-                inventory.StockQuantity -= cartItem.Quantity;
+                inventory.AvailableStock -= cartItem.Quantity;
+                inventory.LastUpdated = DateTimeOffset.UtcNow;
             }
 
             order.TotalAmount = total;
@@ -119,7 +120,8 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
             foreach (var item in order.Items)
             {
                 var inventory = await dbContext.Inventories.FirstAsync(i => i.ProductId == item.ProductId, cancellationToken);
-                inventory.StockQuantity += item.Quantity;
+                inventory.AvailableStock += item.Quantity;
+                inventory.LastUpdated = DateTimeOffset.UtcNow;
             }
             order.OrderStatus = "Cancelled";
             if (order.Payment is not null) order.Payment.PaymentStatus = "Refunded";

@@ -35,7 +35,7 @@ public class OrderServiceTests
         context.Users.Add(new User { UserId = 1, Name = "Customer", Email = "two@test.local", PasswordHash = "", Role = "Customer" });
         context.Categories.Add(new Category { CategoryId = 1, CategoryName = "Test" });
         context.Products.Add(new Product { ProductId = 1, ProductName = "Laptop", Price = 1500m, CategoryId = 1 });
-        context.Inventories.Add(new Inventory { ProductId = 1, StockQuantity = 5 });
+        context.Inventories.Add(new Inventory { ProductId = 1, AvailableStock = 5, ReorderLevel = 2 });
         context.Carts.Add(new Cart { CartId = 1, UserId = 1 });
         context.CartItems.Add(new CartItem { CartId = 1, ProductId = 1, Quantity = 2 });
         await context.SaveChangesAsync();
@@ -45,7 +45,7 @@ public class OrderServiceTests
 
         Assert.Equal(3000m, order.TotalAmount);
         Assert.Equal("Paid", order.Payment?.PaymentStatus);
-        Assert.Equal(3, context.Inventories.Single(i => i.ProductId == 1).StockQuantity);
+        Assert.Equal(3, context.Inventories.Single(i => i.ProductId == 1).AvailableStock);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class OrderServiceTests
         context.Users.Add(new User { UserId = 1, Name = "Customer", Email = "three@test.local", PasswordHash = "", Role = "Customer" });
         context.Categories.Add(new Category { CategoryId = 1, CategoryName = "Test" });
         context.Products.Add(new Product { ProductId = 1, ProductName = "Phone", Price = 500m, CategoryId = 1 });
-        context.Inventories.Add(new Inventory { ProductId = 1, StockQuantity = 1 });
+        context.Inventories.Add(new Inventory { ProductId = 1, AvailableStock = 1, ReorderLevel = 2 });
         context.Carts.Add(new Cart { CartId = 1, UserId = 1 });
         context.CartItems.Add(new CartItem { CartId = 1, ProductId = 1, Quantity = 2 });
         await context.SaveChangesAsync();
@@ -63,6 +63,6 @@ public class OrderServiceTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             service.CheckoutAsync(1, new CheckoutRequest { DeliveryAddress = "789 Delivery Road", PaymentMethod = "Card" }, CancellationToken.None));
-        Assert.Equal(1, context.Inventories.Single(i => i.ProductId == 1).StockQuantity);
+        Assert.Equal(1, context.Inventories.Single(i => i.ProductId == 1).AvailableStock);
     }
 }

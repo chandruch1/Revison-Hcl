@@ -1,0 +1,52 @@
+<section class="inventory">
+  <h1>Inventory Management</h1>
+
+  @if (loading()) { <p class="state">Loading inventory...</p> }
+  @if (errorMessage()) { <p class="error">{{ errorMessage() }}</p> }
+  @if (successMessage()) { <p class="success">{{ successMessage() }}</p> }
+
+  <div class="summary">
+    <span>Low stock: <strong>{{ lowStockCount() }}</strong></span>
+    <span>Out of stock: <strong>{{ outOfStockCount() }}</strong></span>
+  </div>
+
+  <div class="layout">
+    <table>
+      <thead><tr><th>Product</th><th>Available</th><th>Reorder</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        @for (item of items(); track item.inventoryId) {
+          <tr [class.out]="item.availableStock === 0" [class.low]="item.availableStock > 0 && item.availableStock <= item.reorderLevel">
+            <td>{{ item.productName }}</td>
+            <td>{{ item.availableStock }}</td>
+            <td>{{ item.reorderLevel }}</td>
+            <td>{{ item.lastUpdated | date:'short' }}</td>
+            <td><button type="button" (click)="select(item)">Manage</button></td>
+          </tr>
+        } @empty { <tr><td colspan="5" class="empty">No inventory records.</td></tr> }
+      </tbody>
+    </table>
+
+    @if (selectedProductId !== null) {
+      <aside>
+        <h2>Update Stock</h2>
+        <form [formGroup]="updateForm" (ngSubmit)="update()">
+          <label>Available stock
+            <input type="number" formControlName="availableStock" min="0">
+          </label>
+          <label>Reorder level
+            <input type="number" formControlName="reorderLevel" min="0">
+          </label>
+          <button type="submit">Save</button>
+        </form>
+
+        <h2>Adjust Stock</h2>
+        <form [formGroup]="adjustForm" (ngSubmit)="adjust()">
+          <label>Adjustment (+/-)
+            <input type="number" formControlName="adjustment">
+          </label>
+          <button type="submit">Adjust</button>
+        </form>
+      </aside>
+    }
+  </div>
+</section>

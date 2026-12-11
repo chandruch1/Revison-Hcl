@@ -20,7 +20,7 @@ public sealed class CartService(AppDbContext dbContext) : ICartService
         var product = await dbContext.Products.Include(p => p.Category).FirstOrDefaultAsync(p => p.ProductId == request.ProductId, cancellationToken)
             ?? throw new KeyNotFoundException("Product not found.");
         var inventory = await dbContext.Inventories.FirstOrDefaultAsync(i => i.ProductId == request.ProductId, cancellationToken);
-        if (inventory is null || inventory.StockQuantity < request.Quantity)
+        if (inventory is null || inventory.AvailableStock < request.Quantity)
             throw new InvalidOperationException("Insufficient stock.");
 
         var cart = await GetOrCreateCartAsync(userId, cancellationToken);

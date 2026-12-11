@@ -1,0 +1,9 @@
+.dashboard { padding: 1.5rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.cards article, .panels article { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; background: white; }
+.cards article { display: flex; flex-direction: column; gap: .5rem; }
+.cards strong { font-size: 1.5rem; }
+.panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+.row { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #eee; padding: .5rem 0; }
+.state, .empty { color: #666; }
+.error { color: #b00020; }

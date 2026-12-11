@@ -125,23 +125,33 @@ namespace ECommerce.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InventoryId"));
 
-                    b.Property<int>("ProductId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StockQuantity")
+                    b.Property<int>("AvailableStock")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int")
                         .HasDefaultValue(0);
 
-                    b.Property<DateTimeOffset>("UpdatedAt")
+                    b.Property<DateTimeOffset>("LastUpdated")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReorderLevel")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.HasKey("InventoryId");
 
                     b.HasIndex("ProductId")
                         .IsUnique();
 
-                    b.ToTable("Inventories");
+                    b.ToTable("Inventories", t =>
+                        {
+                            t.HasCheckConstraint("CK_Inventories_AvailableStock_NonNegative", "[AvailableStock] >= 0");
+
+                            t.HasCheckConstraint("CK_Inventories_ReorderLevel_NonNegative", "[ReorderLevel] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("ECommerce.Api.Models.Order", b =>
@@ -343,8 +353,8 @@ namespace ECommerce.Api.Migrations
             modelBuilder.Entity("ECommerce.Api.Models.Inventory", b =>
                 {
                     b.HasOne("ECommerce.Api.Models.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
+                        .WithOne("Inventory")
+                        .HasForeignKey("ECommerce.Api.Models.Inventory", "ProductId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -430,6 +440,11 @@ namespace ECommerce.Api.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("ECommerce.Api.Models.Product", b =>
+                {
+                    b.Navigation("Inventory");
                 });
 #pragma warning restore 612, 618
         }

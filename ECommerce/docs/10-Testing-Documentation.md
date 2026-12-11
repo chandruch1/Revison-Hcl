@@ -91,3 +91,15 @@ Remaining automated coverage should add transaction rollback, order ownership, e
 - Live admin login returned JWT and Admin role.
 - Customer cart and order routes require authentication and use the JWT user ID.
 - Category, brand, and product write routes require the Admin role.
+
+## Day 6 Inventory and Dashboard Verification
+
+- Backend solution build passed.
+- Backend xUnit suite passed: 26 tests, 0 failed.
+- Angular production build passed.
+- Angular Vitest suite passed: 17 test files and 46 tests, 0 failed.
+- SQL Server migration `20261211025310_AddInventoryManagement` was applied to `ECommerceDB`.
+- SQL Server schema verification confirmed `InventoryId`, `ProductId`, `AvailableStock`, `ReorderLevel`, `LastUpdated`, both non-negative check constraints, the primary key, and the unique ProductId index.
+- Inventory tests cover retrieval, positive update, negative update rejection, negative adjustment rejection, low stock, and out-of-stock.
+- Dashboard tests cover real record calculations, status summaries, low-stock totals, product sales, and the Admin-only controller role.
+- Angular tests cover Dashboard/Inventory API services, loading and error states, inventory adjustment validation, and refresh behavior.

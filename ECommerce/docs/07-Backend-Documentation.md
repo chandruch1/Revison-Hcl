@@ -281,3 +281,22 @@ dotnet test .\Backend\ECommerce.Tests\ECommerce.Tests.csproj
 ```
 
 Verified result: 13 tests passed, 0 failed, 0 skipped.
+
+## Day 6 Inventory and Dashboard
+
+The existing inventory entity and SQL table are reused and normalized to the revision-plan fields:
+
+- `AvailableStock`
+- `ReorderLevel`
+- `LastUpdated`
+
+New architecture:
+
+- Inventory: `IInventoryRepository` → `IInventoryService` → `InventoryController`
+- Dashboard: `IDashboardRepository` → `IDashboardService` → `DashboardController`
+
+Inventory operations validate negative values and prevent adjustments that would produce negative stock. Checkout decrements `AvailableStock`; eligible cancellation restores it. New products receive an inventory row with zero stock.
+
+The dashboard calculates totals and statistics from SQL Server data using EF Core LINQ, including non-cancelled sales, order counts/status groups, active product/customer counts, low stock, and product sales.
+
+Both inventory and dashboard controllers require `Admin` role authorization.

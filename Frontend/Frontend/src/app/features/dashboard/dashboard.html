@@ -1,0 +1,46 @@
+<section class="dashboard">
+  <h1>Admin Dashboard</h1>
+
+  @if (loading()) {
+    <p class="state">Loading dashboard...</p>
+  } @else if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  } @else if (hasData()) {
+    <div class="cards">
+      <article><span>Total Sales</span><strong>{{ summary()?.totalSales | currency }}</strong></article>
+      <article><span>Total Orders</span><strong>{{ summary()?.totalOrders }}</strong></article>
+      <article><span>Total Products</span><strong>{{ summary()?.totalProducts }}</strong></article>
+      <article><span>Total Customers</span><strong>{{ summary()?.totalCustomers }}</strong></article>
+    </div>
+
+    <div class="panels">
+      <article>
+        <h2>Sales Statistics</h2>
+        @for (item of summary()?.salesStatistics ?? []; track item.period) {
+          <div class="row"><span>{{ item.period }}</span><span>{{ item.totalSales | currency }}</span><span>{{ item.orderCount }} orders</span></div>
+        } @empty { <p class="empty">No sales data.</p> }
+      </article>
+
+      <article>
+        <h2>Order Status</h2>
+        @for (item of summary()?.orderStatusSummary ?? []; track item.status) {
+          <div class="row"><span>{{ item.status }}</span><strong>{{ item.count }}</strong></div>
+        } @empty { <p class="empty">No orders.</p> }
+      </article>
+
+      <article>
+        <h2>Low Stock</h2>
+        @for (item of summary()?.lowStockProducts ?? []; track item.productId) {
+          <div class="row"><span>{{ item.productName }}</span><strong>{{ item.availableStock }} / {{ item.reorderLevel }}</strong></div>
+        } @empty { <p class="empty">No low-stock products.</p> }
+      </article>
+
+      <article>
+        <h2>Product Sales</h2>
+        @for (item of summary()?.productSales ?? []; track item.productId) {
+          <div class="row"><span>{{ item.productName }}</span><span>{{ item.quantitySold }} sold</span><strong>{{ item.revenue | currency }}</strong></div>
+        } @empty { <p class="empty">No product sales.</p> }
+      </article>
+    </div>
+  }
+</section>

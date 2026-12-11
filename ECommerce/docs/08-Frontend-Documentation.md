@@ -119,3 +119,13 @@ The development server was opened in a browser at `http://localhost:4200`. The H
 - Order history lists customer orders and provides eligible cancellation.
 - Order details route displays the historical order items and delivery address.
 - `OrderService` uses Angular `HttpClient`; application code contains no fake order or cart records.
+
+## Day 6 Admin Dashboard and Inventory
+
+- `/dashboard` displays real totals, sales statistics, order statuses, low stock, and product sales.
+- `/inventory` displays live inventory, low/out-of-stock counts, stock updates, and positive/negative adjustments.
+- Both routes use `adminGuard`.
+- `DashboardService` and `InventoryService` use `HttpClient` against the real backend APIs.
+- Dashboard uses Angular `signal()` and `computed()` for loading/data state.
+- Inventory uses signals for local inventory, counts, loading, success, and error state.
+- Components provide loading, empty, success, and API error states.

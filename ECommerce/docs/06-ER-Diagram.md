@@ -27,6 +27,10 @@
 | Orders | Payments | One-to-One |
 | Products | Inventory | One-to-One |
 
-## 3. ER Diagram
+## 3. Inventory Definition
+
+`Inventories` contains `InventoryId`, `ProductId`, `AvailableStock`, `ReorderLevel`, and `LastUpdated`. `ProductId` is unique, making the Product-to-Inventory relationship one-to-one. Both stock and reorder values have non-negative database check constraints.
+
+## 4. ER Diagram
 
 See the Mermaid ER diagram below.

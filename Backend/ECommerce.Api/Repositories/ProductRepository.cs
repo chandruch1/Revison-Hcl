@@ -44,6 +44,14 @@ public class ProductRepository : IProductRepository
     {
         await _context.Products.AddAsync(product);
         await _context.SaveChangesAsync();
+        await _context.Inventories.AddAsync(new Inventory
+        {
+            ProductId = product.ProductId,
+            AvailableStock = 0,
+            ReorderLevel = 0,
+            LastUpdated = DateTimeOffset.UtcNow
+        });
+        await _context.SaveChangesAsync();
     }
 
     // Update product

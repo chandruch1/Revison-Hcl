@@ -8,6 +8,8 @@ import { Orders } from './features/orders/orders';
 import { OrderDetails } from './features/order-details/order-details';
 import { Auth } from './features/auth/auth';
 import { authGuard, adminGuard } from './core/auth.guard';
+import { Dashboard } from './features/dashboard/dashboard';
+import { Inventory } from './features/inventory/inventory';
 
 export const routes: Routes = [
   {
@@ -32,6 +34,16 @@ export const routes: Routes = [
   {
     path: 'products',
     component: Products,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'dashboard',
+    component: Dashboard,
+    canActivate: [adminGuard]
+  },
+  {
+    path: 'inventory',
+    component: Inventory,
     canActivate: [adminGuard]
   },
   {

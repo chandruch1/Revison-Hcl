@@ -50,7 +50,7 @@ public class AuthAndCartServiceTests
         await using var context = CreateContext(nameof(CartRejectsInsufficientStock));
         context.Categories.Add(new Category { CategoryId = 1, CategoryName = "Test" });
         context.Products.Add(new Product { ProductId = 1, ProductName = "Test", Price = 10m, CategoryId = 1 });
-        context.Inventories.Add(new Inventory { ProductId = 1, StockQuantity = 1 });
+        context.Inventories.Add(new Inventory { ProductId = 1, AvailableStock = 1, ReorderLevel = 1 });
         await context.SaveChangesAsync();
         var service = new CartService(context);
 

@@ -39,8 +39,16 @@ public class AppDbContext : DbContext
     modelBuilder.Entity<Cart>().HasIndex(c => c.UserId).IsUnique();
     modelBuilder.Entity<Cart>().HasOne(c => c.User).WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
     modelBuilder.Entity<CartItem>().HasIndex(i => new { i.CartId, i.ProductId }).IsUnique();
+    modelBuilder.Entity<Inventory>()
+        .HasOne(i => i.Product)
+        .WithOne(p => p.Inventory)
+        .HasForeignKey<Inventory>(i => i.ProductId)
+        .OnDelete(DeleteBehavior.Cascade);
     modelBuilder.Entity<Inventory>().HasIndex(i => i.ProductId).IsUnique();
-    modelBuilder.Entity<Inventory>().Property(i => i.StockQuantity).HasDefaultValue(0);
+    modelBuilder.Entity<Inventory>().Property(i => i.AvailableStock).HasDefaultValue(0);
+    modelBuilder.Entity<Inventory>().Property(i => i.ReorderLevel).HasDefaultValue(0);
+    modelBuilder.Entity<Inventory>().ToTable(t => t.HasCheckConstraint("CK_Inventories_AvailableStock_NonNegative", "[AvailableStock] >= 0"));
+    modelBuilder.Entity<Inventory>().ToTable(t => t.HasCheckConstraint("CK_Inventories_ReorderLevel_NonNegative", "[ReorderLevel] >= 0"));
     modelBuilder.Entity<Order>().Property(o => o.TotalAmount).HasPrecision(18, 2);
     modelBuilder.Entity<OrderItem>().Property(i => i.UnitPrice).HasPrecision(18, 2);
     modelBuilder.Entity<Payment>().Property(p => p.Amount).HasPrecision(18, 2);

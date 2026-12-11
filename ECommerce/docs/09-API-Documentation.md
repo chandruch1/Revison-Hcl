@@ -349,3 +349,36 @@ Verified totals:
 
 - Backend xUnit: 13 passed.
 - Frontend Vitest: 37 passed across 11 test files.
+
+## Day 6 Admin Inventory and Dashboard API
+
+All routes require a JWT with the `Admin` role.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/inventory` | Get all inventory |
+| GET | `/api/inventory/{productId}` | Get product inventory |
+| GET | `/api/inventory/low-stock` | Get low-stock products |
+| GET | `/api/inventory/out-of-stock` | Get out-of-stock products |
+| PUT | `/api/inventory/{productId}` | Set available stock and reorder level |
+| POST | `/api/inventory/{productId}/adjust` | Apply a positive or negative stock adjustment |
+| GET | `/api/dashboard/summary` | Get real sales, order, customer, product, status, and stock statistics |
+
+Update request:
+
+```json
+{
+  "availableStock": 25,
+  "reorderLevel": 5
+}
+```
+
+Adjustment request:
+
+```json
+{
+  "adjustment": -3
+}
+```
+
+Negative adjustments are rejected when they would make `AvailableStock` negative. Invalid values return `400`, missing inventory returns `404`, and unauthorized requests return `401` or `403`.

@@ -21,4 +21,6 @@ public class Product
     public int? BrandId { get; set; }
 
     public Brand? Brand { get; set; }
+
+    public Inventory? Inventory { get; set; }
 }
