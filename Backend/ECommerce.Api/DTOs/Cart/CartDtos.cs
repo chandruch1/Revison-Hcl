@@ -1,9 +1,14 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace ECommerce.Api.DTOs.Cart;
 
 /// <summary>Request to add or update a cart item.</summary>
 public sealed record UpdateCartItemRequest
 {
+    [Range(1, int.MaxValue)]
     public int ProductId { get; init; }
+
+    [Range(1, int.MaxValue)]
     public int Quantity { get; init; }
 }
 

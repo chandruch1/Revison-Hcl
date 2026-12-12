@@ -1,4 +1,5 @@
 using ECommerce.Api.DTOs.Inventory;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,7 +19,7 @@ public sealed class InventoryController(IInventoryService inventoryService) : Co
     public async Task<ActionResult<InventoryResponse>> GetByProduct(int productId, CancellationToken cancellationToken)
     {
         var inventory = await inventoryService.GetByProductIdAsync(productId, cancellationToken);
-        return inventory is null ? NotFound(new { message = "Inventory not found." }) : Ok(inventory);
+        return inventory is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Inventory not found.") : Ok(inventory);
     }
 
     [HttpGet("low-stock")]
@@ -35,9 +36,9 @@ public sealed class InventoryController(IInventoryService inventoryService) : Co
         try
         {
             var inventory = await inventoryService.UpdateAsync(productId, request, cancellationToken);
-            return inventory is null ? NotFound(new { message = "Inventory not found." }) : Ok(inventory);
+            return inventory is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Inventory not found.") : Ok(inventory);
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message); }
     }
 
     [HttpPost("{productId:int}/adjust")]
@@ -46,9 +47,9 @@ public sealed class InventoryController(IInventoryService inventoryService) : Co
         try
         {
             var inventory = await inventoryService.AdjustAsync(productId, request, cancellationToken);
-            return inventory is null ? NotFound(new { message = "Inventory not found." }) : Ok(inventory);
+            return inventory is null ? Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Inventory not found.") : Ok(inventory);
         }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message); }
+        catch (BusinessRuleException ex) { return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message); }
     }
 }

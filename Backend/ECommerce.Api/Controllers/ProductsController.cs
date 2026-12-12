@@ -31,7 +31,7 @@ public class ProductsController : ControllerBase
         var product = await _productService.GetByIdAsync(id);
 
         if (product == null)
-            return NotFound(new { message = "Product not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Product not found.");
 
         return Ok(product);
     }
@@ -54,7 +54,7 @@ public class ProductsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
     }
 
@@ -70,13 +70,13 @@ public class ProductsController : ControllerBase
             var updated = await _productService.UpdateAsync(id, dto);
 
             if (!updated)
-                return NotFound(new { message = "Product not found." });
+                return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Product not found.");
 
             return NoContent();
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
     }
 
@@ -88,7 +88,7 @@ public class ProductsController : ControllerBase
         var deleted = await _productService.DeleteAsync(id);
 
         if (!deleted)
-            return NotFound(new { message = "Product not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Product not found.");
 
         return NoContent();
     }

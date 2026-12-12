@@ -1,6 +1,7 @@
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Auth;
 using ECommerce.Api.DTOs.Cart;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -30,7 +31,7 @@ public class AuthAndCartServiceTests
         }).Build();
         var service = new AuthService(context, config);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<ConflictException>(() =>
             service.RegisterAsync(new RegisterRequest { Name = "Other", Email = "same@test.local", Password = "Password123!" }, CancellationToken.None));
     }
 
@@ -54,7 +55,7 @@ public class AuthAndCartServiceTests
         await context.SaveChangesAsync();
         var service = new CartService(context);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.AddOrUpdateAsync(1, new UpdateCartItemRequest { ProductId = 1, Quantity = 2 }, CancellationToken.None));
     }
 

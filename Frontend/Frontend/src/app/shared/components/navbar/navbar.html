@@ -1,7 +1,16 @@
 <nav>
-  <a routerLink="/dashboard">Dashboard</a>
-  <a routerLink="/inventory">Inventory</a>
-  <a routerLink="/products">Products</a>
-  <a routerLink="/checkout">Checkout</a>
-  <a routerLink="/orders">My Orders</a>
+  <a routerLink="/home">Home</a>
+  @if (auth.isAdmin()) {
+    <a routerLink="/dashboard">Dashboard</a>
+    <a routerLink="/categories">Categories</a>
+    <a routerLink="/brands">Brands</a>
+    <a routerLink="/products">Products</a>
+    <a routerLink="/inventory">Inventory</a>
+    <a routerLink="/admin/orders">Manage Orders</a>
+  } @else if (auth.isCustomer()) {
+    <a routerLink="/checkout">Cart &amp; Checkout</a>
+    <a routerLink="/orders">My Orders</a>
+  } @else {
+    <a routerLink="/login">Login / Register</a>
+  }
 </nav>

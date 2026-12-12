@@ -23,6 +23,6 @@ public sealed record OrderResponse(int OrderId, DateTimeOffset OrderDate, decima
 /// <summary>Request to change an order status.</summary>
 public sealed record UpdateOrderStatusRequest
 {
-    [Required]
+    [Required, RegularExpression("^(Pending|Confirmed|Processing|Shipped|Delivered|Cancelled)$")]
     public required string OrderStatus { get; init; }
 }

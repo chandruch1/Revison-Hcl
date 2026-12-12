@@ -4,10 +4,12 @@ import { AuthService } from './services/auth.service';
 
 export const authGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.user() ? true : inject(Router).createUrlTree(['/login']);
+  return auth.isAuthenticated() ? true : inject(Router).createUrlTree(['/login']);
 };
 
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
-  return auth.user()?.role === 'Admin' ? true : inject(Router).createUrlTree(['/login']);
+  const router = inject(Router);
+  if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  return auth.isAdmin() ? true : router.createUrlTree(['/home']);
 };

@@ -129,3 +129,13 @@ The development server was opened in a browser at `http://localhost:4200`. The H
 - Dashboard uses Angular `signal()` and `computed()` for loading/data state.
 - Inventory uses signals for local inventory, counts, loading, success, and error state.
 - Components provide loading, empty, success, and API error states.
+
+## Day 7 Integration
+
+- Customer and administrator navigation is role-aware. Administrators can navigate to Dashboard, Categories, Brands, Products, Inventory, and order management; customers see checkout and order history.
+- Route guards reject expired sessions, send unauthenticated users to login, and redirect authenticated non-admin users away from admin routes.
+- The HTTP interceptor attaches valid JWTs and clears stale authentication after a `401` response.
+- `/admin/orders` uses the real order API for admin listing and status changes. Customer `/orders` remains restricted to the authenticated customer's history and cancellation.
+- Order history now shows loading and empty states; auth, checkout, and order views display ProblemDetails `detail` when available.
+
+The Day 7 frontend build and regression suite were not successfully re-run after these changes because the machine exhausted process/paging resources while launching Angular/esbuild. The earlier baseline documented above passed; the updated frontend requires a clean rerun before release.

@@ -1,5 +1,6 @@
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Cart;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ public sealed class CartService(AppDbContext dbContext) : ICartService
             ?? throw new KeyNotFoundException("Product not found.");
         var inventory = await dbContext.Inventories.FirstOrDefaultAsync(i => i.ProductId == request.ProductId, cancellationToken);
         if (inventory is null || inventory.AvailableStock < request.Quantity)
-            throw new InvalidOperationException("Insufficient stock.");
+            throw new BusinessRuleException("Insufficient stock.");
 
         var cart = await GetOrCreateCartAsync(userId, cancellationToken);
         var item = await dbContext.CartItems.FirstOrDefaultAsync(i => i.CartId == cart.CartId && i.ProductId == request.ProductId, cancellationToken);

@@ -44,7 +44,7 @@ export class Checkout implements OnInit {
       paymentMethod: value.paymentMethod
     }).subscribe({
       next: order => this.confirmation = order,
-      error: error => this.errorMessage = error?.error?.message ?? 'Checkout failed.'
+      error: error => this.errorMessage = error?.error?.detail ?? error?.error?.message ?? 'Checkout failed.'
     });
   }
 
@@ -52,14 +52,14 @@ export class Checkout implements OnInit {
     if (quantity < 1) return;
     this.orderService.updateCartItem(productId, quantity).subscribe({
       next: cart => this.cart = cart,
-      error: error => this.errorMessage = error?.error?.message ?? 'Unable to update cart.'
+      error: error => this.errorMessage = error?.error?.detail ?? error?.error?.message ?? 'Unable to update cart.'
     });
   }
 
   removeItem(productId: number): void {
     this.orderService.removeCartItem(productId).subscribe({
       next: cart => this.cart = cart,
-      error: error => this.errorMessage = error?.error?.message ?? 'Unable to remove cart item.'
+      error: error => this.errorMessage = error?.error?.detail ?? error?.error?.message ?? 'Unable to remove cart item.'
     });
   }
 }

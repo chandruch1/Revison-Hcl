@@ -29,7 +29,7 @@ export class Auth {
       : this.auth.login({ email: value.email, password: value.password });
     request.subscribe({
       next: () => this.router.navigate(['/home']),
-      error: error => this.errorMessage = error?.error?.message ?? 'Authentication failed.'
+      error: error => this.errorMessage = error?.error?.detail ?? error?.error?.message ?? 'Authentication failed.'
     });
   }
 }

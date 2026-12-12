@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Auth;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ public sealed class AuthService(AppDbContext dbContext, IConfiguration configura
     {
         var email = request.Email.Trim().ToLowerInvariant();
         if (await dbContext.Users.AnyAsync(u => u.Email == email, cancellationToken))
-            throw new InvalidOperationException("An account with this email already exists.");
+            throw new ConflictException("An account with this email already exists.");
 
         var user = new User
         {

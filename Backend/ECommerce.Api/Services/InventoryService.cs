@@ -1,4 +1,5 @@
 using ECommerce.Api.DTOs.Inventory;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services.Interfaces;
@@ -42,7 +43,7 @@ public sealed class InventoryService(IInventoryRepository repository) : IInvento
         var inventory = await repository.GetByProductIdAsync(productId, cancellationToken);
         if (inventory is null) return null;
         var adjusted = inventory.AvailableStock + request.Adjustment;
-        if (adjusted < 0) throw new InvalidOperationException("Insufficient stock.");
+        if (adjusted < 0) throw new BusinessRuleException("Insufficient stock.");
         inventory.AvailableStock = adjusted;
         inventory.LastUpdated = DateTimeOffset.UtcNow;
         await repository.SaveChangesAsync(cancellationToken);

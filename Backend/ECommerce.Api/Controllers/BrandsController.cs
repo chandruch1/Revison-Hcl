@@ -1,5 +1,6 @@
 
 using ECommerce.Api.DTOs.Brands;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
@@ -32,7 +33,7 @@ public class BrandsController : ControllerBase
         var brand = await _brandService.GetByIdAsync(id);
 
         if (brand == null)
-            return NotFound(new { message = "Brand not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Brand not found.");
 
         return Ok(brand);
     }
@@ -54,11 +55,11 @@ public class BrandsController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (ConflictException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Conflict", detail: ex.Message);
         }
     }
 
@@ -72,17 +73,17 @@ public class BrandsController : ControllerBase
             var brand = await _brandService.UpdateAsync(id, dto);
 
             if (brand == null)
-                return NotFound(new { message = "Brand not found." });
+                return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Brand not found.");
 
-            return Ok(brand);
+            return NoContent();
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
-        catch (InvalidOperationException ex)
+        catch (ConflictException ex)
         {
-            return Conflict(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "Conflict", detail: ex.Message);
         }
     }
 
@@ -94,8 +95,8 @@ public class BrandsController : ControllerBase
         var deleted = await _brandService.DeleteAsync(id);
 
         if (!deleted)
-            return NotFound(new { message = "Brand not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Brand not found.");
 
-        return Ok(new { message = "Brand deactivated successfully." });
+        return NoContent();
     }
 }

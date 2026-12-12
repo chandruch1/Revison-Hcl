@@ -1,5 +1,6 @@
 
 using ECommerce.Api.DTOs.Brands;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services.Interfaces;
@@ -46,7 +47,7 @@ public class BrandService : IBrandService
             throw new ArgumentException("Brand name is required.");
 
         if (await _brandRepository.ExistsByNameAsync(brandName))
-            throw new InvalidOperationException("Brand name already exists.");
+            throw new ConflictException("Brand name already exists.");
 
         var brand = new Brand
         {
@@ -75,7 +76,7 @@ public class BrandService : IBrandService
         if (!brand.BrandName.Equals(brandName, StringComparison.OrdinalIgnoreCase)
             && await _brandRepository.ExistsByNameAsync(brandName))
         {
-            throw new InvalidOperationException("Brand name already exists.");
+            throw new ConflictException("Brand name already exists.");
         }
 
         brand.BrandName = brandName;

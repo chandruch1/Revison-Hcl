@@ -1,5 +1,6 @@
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Orders;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,7 @@ public class OrderServiceTests
         await context.SaveChangesAsync();
         var service = new OrderService(context);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CheckoutAsync(1, new CheckoutRequest { DeliveryAddress = "123 Test Street", PaymentMethod = "Card" }, CancellationToken.None));
     }
 
@@ -61,8 +62,30 @@ public class OrderServiceTests
         await context.SaveChangesAsync();
         var service = new OrderService(context);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.CheckoutAsync(1, new CheckoutRequest { DeliveryAddress = "789 Delivery Road", PaymentMethod = "Card" }, CancellationToken.None));
         Assert.Equal(1, context.Inventories.Single(i => i.ProductId == 1).AvailableStock);
+    }
+
+    [Fact]
+    public async Task CancellationRestoresStockAndRefundsPayment()
+    {
+        await using var context = CreateContext(nameof(CancellationRestoresStockAndRefundsPayment));
+        context.Users.Add(new User { UserId = 1, Name = "Customer", Email = "cancel@test.local", PasswordHash = "", Role = "Customer" });
+        context.Categories.Add(new Category { CategoryId = 1, CategoryName = "Test" });
+        context.Products.Add(new Product { ProductId = 1, ProductName = "Phone", Price = 500m, CategoryId = 1 });
+        context.Inventories.Add(new Inventory { ProductId = 1, AvailableStock = 3, ReorderLevel = 1 });
+        var order = new Order { OrderId = 1, UserId = 1, OrderStatus = "Confirmed" };
+        order.Items.Add(new OrderItem { OrderItemId = 1, ProductId = 1, Quantity = 2, UnitPrice = 500m });
+        order.Payment = new Payment { PaymentId = 1, OrderId = 1, PaymentMethod = "Card", Amount = 1000m, PaymentStatus = "Paid" };
+        context.Orders.Add(order);
+        await context.SaveChangesAsync();
+        var service = new OrderService(context);
+
+        var cancelled = await service.CancelAsync(1, 1, CancellationToken.None);
+
+        Assert.Equal("Cancelled", cancelled?.OrderStatus);
+        Assert.Equal("Refunded", cancelled?.Payment?.PaymentStatus);
+        Assert.Equal(5, context.Inventories.Single(i => i.ProductId == 1).AvailableStock);
     }
 }

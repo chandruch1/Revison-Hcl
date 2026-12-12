@@ -1,8 +1,10 @@
 using ECommerce.Api.DTOs.Cart;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
+using System.Security.Authentication;
 
 namespace ECommerce.Api.Controllers;
 
@@ -22,9 +24,9 @@ public sealed class CartController(ICartService cartService) : ControllerBase
     public async Task<ActionResult<CartResponse>> AddOrUpdate(UpdateCartItemRequest request, CancellationToken cancellationToken)
     {
         try { return Ok(await cartService.AddOrUpdateAsync(GetUserId(), request, cancellationToken)); }
-        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
-        catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message); }
+        catch (BusinessRuleException ex) { return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message); }
+        catch (KeyNotFoundException ex) { return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: ex.Message); }
     }
 
     [HttpDelete("items/{productId:int}")]
@@ -34,6 +36,7 @@ public sealed class CartController(ICartService cartService) : ControllerBase
     private int GetUserId()
     {
         var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        return int.TryParse(claim, out var userId) ? userId : 1;
+        if (int.TryParse(claim, out var userId) && userId > 0) return userId;
+        throw new AuthenticationException("The authenticated user identity is invalid.");
     }
 }

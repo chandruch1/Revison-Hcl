@@ -1,8 +1,10 @@
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Orders;
 using ECommerce.Api.Models;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace ECommerce.Api.Services;
 
@@ -10,15 +12,15 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
 {
     public async Task<OrderResponse> CheckoutAsync(int userId, CheckoutRequest request, CancellationToken cancellationToken)
     {
-        var transaction = dbContext.Database.IsRelational()
-            ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+        await using var transaction = dbContext.Database.IsRelational()
+            ? await dbContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
             : null;
         try
         {
             var cart = await dbContext.Carts.Include(c => c.Items).ThenInclude(i => i.Product)
                 .FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
             if (cart is null || cart.Items.Count == 0)
-                throw new InvalidOperationException("Cart is empty.");
+                throw new BusinessRuleException("Cart is empty.");
 
             var order = new Order
             {
@@ -32,10 +34,28 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
             foreach (var cartItem in cart.Items)
             {
                 if (cartItem.Quantity <= 0) throw new ArgumentException("Invalid cart quantity.");
-                var inventory = await dbContext.Inventories.FirstOrDefaultAsync(i => i.ProductId == cartItem.ProductId, cancellationToken);
-                var product = await dbContext.Products.FirstAsync(p => p.ProductId == cartItem.ProductId, cancellationToken);
-                if (inventory is null || inventory.AvailableStock < cartItem.Quantity)
-                    throw new InvalidOperationException($"Insufficient stock for product '{product.ProductName}'.");
+                var product = cartItem.Product;
+                if (product is null)
+                    throw new BusinessRuleException("A cart product is no longer available.");
+
+                if (dbContext.Database.IsRelational())
+                {
+                    var updated = await dbContext.Inventories
+                        .Where(i => i.ProductId == cartItem.ProductId && i.AvailableStock >= cartItem.Quantity)
+                        .ExecuteUpdateAsync(setters => setters
+                            .SetProperty(i => i.AvailableStock, i => i.AvailableStock - cartItem.Quantity)
+                            .SetProperty(i => i.LastUpdated, DateTimeOffset.UtcNow), cancellationToken);
+                    if (updated == 0)
+                        throw new BusinessRuleException($"Insufficient stock for product '{product.ProductName}'.");
+                }
+                else
+                {
+                    var inventory = await dbContext.Inventories.FirstOrDefaultAsync(i => i.ProductId == cartItem.ProductId, cancellationToken);
+                    if (inventory is null || inventory.AvailableStock < cartItem.Quantity)
+                        throw new BusinessRuleException($"Insufficient stock for product '{product.ProductName}'.");
+                    inventory.AvailableStock -= cartItem.Quantity;
+                    inventory.LastUpdated = DateTimeOffset.UtcNow;
+                }
 
                 var lineTotal = product.Price * cartItem.Quantity;
                 total += lineTotal;
@@ -45,8 +65,6 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
                     Quantity = cartItem.Quantity,
                     UnitPrice = product.Price
                 });
-                inventory.AvailableStock -= cartItem.Quantity;
-                inventory.LastUpdated = DateTimeOffset.UtcNow;
             }
 
             order.TotalAmount = total;
@@ -70,7 +88,7 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
         }
         catch
         {
-            if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
+            if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
             throw;
         }
     }
@@ -83,6 +101,16 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
         return orders.Select(o => MapOrder(o, o.Payment)).ToList();
     }
 
+    public async Task<IReadOnlyList<OrderResponse>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        var orders = await dbContext.Orders.AsNoTracking()
+            .Include(o => o.Items).ThenInclude(i => i.Product)
+            .Include(o => o.Payment)
+            .OrderByDescending(o => o.OrderDate)
+            .ToListAsync(cancellationToken);
+        return orders.Select(o => MapOrder(o, o.Payment)).ToList();
+    }
+
     public async Task<OrderResponse?> GetDetailsAsync(int userId, int orderId, CancellationToken cancellationToken)
     {
         var order = await dbContext.Orders.AsNoTracking().Where(o => o.UserId == userId && o.OrderId == orderId)
@@ -91,13 +119,13 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
         return order is null ? null : MapOrder(order, order.Payment);
     }
 
-    public async Task<OrderResponse?> UpdateStatusAsync(int userId, int orderId, UpdateOrderStatusRequest request, CancellationToken cancellationToken)
+    public async Task<OrderResponse?> UpdateStatusAsync(int orderId, UpdateOrderStatusRequest request, CancellationToken cancellationToken)
     {
         var order = await dbContext.Orders.Include(o => o.Items).ThenInclude(i => i.Product).Include(o => o.Payment)
             .FirstOrDefaultAsync(o => o.OrderId == orderId, cancellationToken);
         if (order is null) return null;
-        if (order.UserId != userId) throw new UnauthorizedAccessException("You cannot manage another customer's order.");
-        if (!IsValidStatus(request.OrderStatus)) throw new ArgumentException("Invalid order status.");
+        if (!IsValidStatus(request.OrderStatus) || request.OrderStatus == "Cancelled")
+            throw new ArgumentException("Invalid order status. Use the cancellation operation to cancel an order.");
         order.OrderStatus = request.OrderStatus;
         await dbContext.SaveChangesAsync(cancellationToken);
         return MapOrder(order, order.Payment);
@@ -105,8 +133,8 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
 
     public async Task<OrderResponse?> CancelAsync(int userId, int orderId, CancellationToken cancellationToken)
     {
-        var transaction = dbContext.Database.IsRelational()
-            ? await dbContext.Database.BeginTransactionAsync(cancellationToken)
+        await using var transaction = dbContext.Database.IsRelational()
+            ? await dbContext.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken)
             : null;
         try
         {
@@ -115,7 +143,7 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
             if (order is null) return null;
             if (order.UserId != userId) throw new UnauthorizedAccessException("You cannot cancel another customer's order.");
             if (order.OrderStatus is "Shipped" or "Delivered" or "Cancelled")
-                throw new InvalidOperationException("This order can no longer be cancelled.");
+                throw new BusinessRuleException("This order can no longer be cancelled.");
 
             foreach (var item in order.Items)
             {
@@ -131,7 +159,7 @@ public sealed class OrderService(AppDbContext dbContext) : IOrderService
         }
         catch
         {
-            if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
+            if (transaction is not null) await transaction.RollbackAsync(CancellationToken.None);
             throw;
         }
     }

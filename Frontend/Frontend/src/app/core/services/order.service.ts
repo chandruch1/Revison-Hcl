@@ -34,6 +34,14 @@ export class OrderService {
     return this.http.get<Order[]>(`${this.baseUrl}/orders`);
   }
 
+  getAllForAdmin(): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.baseUrl}/orders/admin`);
+  }
+
+  updateStatus(id: number, orderStatus: string): Observable<Order> {
+    return this.http.patch<Order>(`${this.baseUrl}/orders/${id}/status`, { orderStatus });
+  }
+
   getById(id: number): Observable<Order> {
     return this.http.get<Order>(`${this.baseUrl}/orders/${id}`);
   }

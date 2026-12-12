@@ -57,6 +57,11 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'admin/orders',
+    component: Orders,
+    canActivate: [adminGuard]
+  },
+  {
     path: 'orders/:id',
     component: OrderDetails,
     canActivate: [authGuard]

@@ -1,5 +1,6 @@
 using ECommerce.Api.Data;
 using ECommerce.Api.DTOs.Inventory;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories;
 using ECommerce.Api.Services;
@@ -41,7 +42,7 @@ public class InventoryServiceTests
         context.Inventories.Add(new Inventory { InventoryId = 1, ProductId = 1, AvailableStock = 2, ReorderLevel = 1 });
         await context.SaveChangesAsync();
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+        await Assert.ThrowsAsync<BusinessRuleException>(() =>
             service.AdjustAsync(1, new AdjustInventoryRequest { Adjustment = -3 }, CancellationToken.None));
         Assert.Equal(2, context.Inventories.Single().AvailableStock);
     }

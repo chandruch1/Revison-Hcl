@@ -1,4 +1,5 @@
 using ECommerce.Api.DTOs.Brands;
+using ECommerce.Api.Exceptions;
 using ECommerce.Api.Models;
 using ECommerce.Api.Repositories.Interfaces;
 using ECommerce.Api.Services;
@@ -42,7 +43,7 @@ public class BrandServiceTests
         repository.Setup(r => r.ExistsByNameAsync("Samsung")).ReturnsAsync(true);
         var service = new BrandService(repository.Object);
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ConflictException>(
             () => service.CreateAsync(new CreateBrandDto { BrandName = "Samsung" }));
     }
 

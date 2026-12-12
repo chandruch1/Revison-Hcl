@@ -32,7 +32,7 @@ public class CategoriesController : ControllerBase
         var category = await _categoryService.GetByIdAsync(id);
 
         if (category == null)
-            return NotFound(new { message = "Category not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Category not found.");
 
         return Ok(category);
     }
@@ -55,7 +55,7 @@ public class CategoriesController : ControllerBase
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
     }
 
@@ -71,13 +71,13 @@ public class CategoriesController : ControllerBase
             var updated = await _categoryService.UpdateAsync(id, dto);
 
             if (!updated)
-                return NotFound(new { message = "Category not found." });
+                return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Category not found.");
 
             return NoContent();
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new { message = ex.Message });
+            return Problem(statusCode: StatusCodes.Status400BadRequest, title: "Invalid Request", detail: ex.Message);
         }
     }
 
@@ -89,7 +89,7 @@ public class CategoriesController : ControllerBase
         var deleted = await _categoryService.DeleteAsync(id);
 
         if (!deleted)
-            return NotFound(new { message = "Category not found." });
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Not Found", detail: "Category not found.");
 
         return NoContent();
     }

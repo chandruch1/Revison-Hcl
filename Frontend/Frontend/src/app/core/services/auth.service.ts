@@ -31,8 +31,26 @@ export class AuthService {
     this.user.set(null);
   }
 
+  isAuthenticated(): boolean {
+    const user = this.user();
+    const expiresAt = user ? Date.parse(user.expiresAt) : Number.NaN;
+    if (!user || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+      if (user) this.logout();
+      return false;
+    }
+    return true;
+  }
+
+  isAdmin(): boolean {
+    return this.isAuthenticated() && this.user()?.role === 'Admin';
+  }
+
+  isCustomer(): boolean {
+    return this.isAuthenticated() && this.user()?.role === 'Customer';
+  }
+
   getToken(): string | null {
-    return this.user()?.token ?? null;
+    return this.isAuthenticated() ? this.user()?.token ?? null : null;
   }
 
   private store(result: AuthResponse): void {

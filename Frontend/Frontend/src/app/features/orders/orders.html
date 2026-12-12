@@ -1,13 +1,24 @@
 <section class="orders">
-  <h1>My Orders</h1>
+  <h1>{{ auth.isAdmin() ? 'Manage Orders' : 'My Orders' }}</h1>
   @if (errorMessage) { <p class="error">{{ errorMessage }}</p> }
+  @if (loading) { <p role="status">Loading orders...</p> }
+  @if (!loading && orders.length === 0) { <p>No orders to display.</p> }
   @for (order of orders; track order.orderId) {
     <article>
       <h2>Order #{{ order.orderId }}</h2>
       <p>{{ order.orderDate | date:'medium' }} — {{ order.orderStatus }}</p>
       <p>Total: {{ order.totalAmount | currency }}</p>
-      <a [routerLink]="['/orders', order.orderId]">View details</a>
-      @if (canCancel(order)) { <button type="button" (click)="cancel(order)">Cancel Order</button> }
+      @if (auth.isAdmin()) {
+        <label>
+          Update order status
+          <select [value]="order.orderStatus" (change)="updateStatus(order, $event)">
+            @for (status of statuses; track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+        </label>
+      } @else {
+        <a [routerLink]="['/orders', order.orderId]">View details</a>
+        @if (canCancel(order)) { <button type="button" (click)="cancel(order)">Cancel Order</button> }
+      }
     </article>
   }
 </section>

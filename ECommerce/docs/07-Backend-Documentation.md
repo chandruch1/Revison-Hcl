@@ -300,3 +300,18 @@ Inventory operations validate negative values and prevent adjustments that would
 The dashboard calculates totals and statistics from SQL Server data using EF Core LINQ, including non-cancelled sales, order counts/status groups, active product/customer counts, low stock, and product sales.
 
 Both inventory and dashboard controllers require `Admin` role authorization.
+
+## Day 7 API Integration and Security
+
+- Central exception handling now returns ASP.NET Core `ProblemDetails`; unexpected failures use a generic client detail while the exception is logged server-side.
+- Validation and handled API errors use `application/problem+json`. Domain conflicts are `409`, invalid requests/business rules `400`, missing resources `404`, unauthenticated requests `401`, and role/ownership denials `403`.
+- Registration now returns `201 Created`; login returns `200 OK`. Category, Brand, and Product update/delete operations use `204 No Content`.
+- Customer cart and order access derives the user ID from the validated JWT name-identifier claim. Missing or invalid identity claims no longer fall back to a fixed customer.
+- Order status changes and all-order retrieval are Admin-only. Cancellation remains a separate operation so inventory restoration and payment-refund state cannot be bypassed by setting an order status directly.
+- DTOs validate required names, lengths, positive identifiers/prices/quantities, checkout fields, and supported order statuses.
+- Checkout uses atomic conditional stock decrements inside a relational transaction. Cancellation runs in a serializable transaction.
+- Structured `ILogger` events record registration/auth outcomes, checkout, order-status changes, cancellations, and server-side exceptions without logging credentials or customer contact data.
+
+## Day 7 Test Status
+
+`Backend/ECommerce.Tests` now includes `WebApplicationFactory` API workflow tests using a unique EF InMemory database per test factory. The full xUnit suite passed with 31 tests and no failures. This verifies HTTP behavior and isolated workflows; SQL Server-specific transaction and schema behavior still requires a live test database.
